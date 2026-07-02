@@ -137,7 +137,7 @@ describe("Search adapter contract — postgres wrapper", () => {
     expect(res.total).toBe(1);
     expect(res.items[0].id).toBe("w1");
     // indexing is a no-op (trigger-maintained) and must not throw
-    await expect(provider.indexWorker({} as never)).resolves.toBeUndefined();
+    await expect(provider.indexWorker()).resolves.toBeUndefined();
   });
 });
 

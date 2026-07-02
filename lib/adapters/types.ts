@@ -132,6 +132,7 @@ export interface EmailProvider {
 export interface WorkerSearchDoc {
   id: string;
   slug: string;
+  name: string;
   headline: string;
   city: string | null;
   bio: string | null;
