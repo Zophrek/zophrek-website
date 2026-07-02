@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireUser, dashboardPath } from "@/lib/domain/auth";
+import { requireUser } from "@/lib/domain/auth";
 import { signOutAction } from "@/lib/actions/auth";
 import { Button } from "@/components/ui/button";
 import { LayoutDashboard, MessageSquare, CreditCard, ShieldCheck, Search } from "lucide-react";

@@ -7,9 +7,11 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { TrustBadge } from "@/components/trust-badge";
 import { ContactWorker } from "@/components/contact-worker";
+import { ReviewForm } from "@/components/review-form";
 import { JsonLd } from "@/components/json-ld";
 import { getPublicWorker, getWorkerContact, reviewStats } from "@/lib/domain/workers";
 import { getCurrentUser } from "@/lib/domain/auth";
+import { createClient } from "@/lib/supabase/server";
 import { formatRate } from "@/lib/utils";
 import { env } from "@/lib/config/env";
 
@@ -59,6 +61,28 @@ export default async function WorkerProfilePage({ params }: Props) {
 
   // Contact PII: RLS returns a row only for the worker themself, an admin, or an entitled employer.
   const contact = user ? await getWorkerContact(w.id).catch(() => null) : null;
+
+  // Has this employer spent a contact on this worker? (RLS: employers see only their own contacts.)
+  let hasContact = false;
+  let myReview: { rating: number; body: string | null } | null = null;
+  if (user?.role === "employer") {
+    const supabase = await createClient();
+    const { data: c } = await supabase
+      .from("contacts")
+      .select("id")
+      .eq("worker_id", w.id)
+      .limit(1);
+    hasContact = !!c?.length;
+    if (hasContact) {
+      const { data: r } = await supabase
+        .from("reviews")
+        .select("rating, body")
+        .eq("worker_id", w.id)
+        .eq("employer_id", user.id)
+        .maybeSingle();
+      myReview = r ?? null;
+    }
+  }
 
   const personId = `${env.siteUrl}/workers/${w.slug}#person`;
   const jsonLd = {
@@ -201,6 +225,8 @@ export default async function WorkerProfilePage({ params }: Props) {
           </Card>
 
           <ContactWorker workerId={w.id} canMessage={user?.role === "employer"} />
+
+          {hasContact && <ReviewForm workerId={w.id} slug={w.slug} existing={myReview} />}
 
           {contact && (contact.phone || contact.whatsapp || contact.contact_email) && (
             <Card>
