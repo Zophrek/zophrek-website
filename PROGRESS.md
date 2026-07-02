@@ -31,12 +31,13 @@ Never mark [x] until the code exists AND its tests run green.
 - [x] Contract tests + trust/quota/config/email unit tests — **39 tests green**, typecheck+lint+build clean
 
 ## P1 — Auth + data model + RLS + seed
-- [ ] Migrations: profiles, workers, employers, skills, subscriptions, contact_usage, contacts, threads, messages, reviews, fraud_signals, email_log, audit_log
-- [ ] RLS policies on every table (documented in docs/rls.md)
-- [ ] `open_contact()` SECURITY DEFINER fn (atomic quota check+increment+thread)
+- [x] Migrations 0001-0004: all tables (PII split into worker_contacts), enums, indexes, tsvector
+- [x] RLS policies on every table + protect triggers (documented in docs/rls.md)
+- [x] `open_contact()` SECURITY DEFINER fn (atomic quota check+increment+thread, idempotent)
+- [x] PGlite Supabase-shim harness + factories
+- [x] RLS integration tests via PGlite green — **31 integration tests** (schema+paywall+rls)
 - [ ] Seed script (~50 workers, employers across tiers, threads, reviews, flagged cases)
-- [ ] Auth flows (signup/login, role routing)
-- [ ] RLS integration tests via PGlite green
+- [ ] Auth flows (signup/login, role routing) — pages + server actions
 
 ## P2 — Worker onboarding + KYC + trust score
 - [ ] Worker profile CRUD + photo upload
@@ -69,6 +70,6 @@ Never mark [x] until the code exists AND its tests run green.
 - [ ] README: flip to live, NADRA limitation + future BYO-Verisys
 
 ## CURRENT STATUS
-Phase: **P0 done, starting P1**. Foundation solid: 39 unit tests green, typecheck+lint+build clean.
-Next action: write migrations (tables + RLS + open_contact) → PGlite supabase shim test harness →
-RLS integration tests → seed script → auth pages.
+Phase: **P1 in progress**. DB security core DONE + proven: 39 unit + 31 integration = **70 tests green**.
+The headline paywall/quota RLS suite passes. Next action: seed script → auth pages/actions →
+worker onboarding (P2). Then employer/Stripe (P3), gated messaging UI (P4), search/SEO (P5), etc.
