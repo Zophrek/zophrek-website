@@ -1,7 +1,7 @@
 # Local setup
 
 ## Prerequisites
-- Node 20+ (tested on 24), npm 11.
+- Node 22+ (tested on 24; supabase-js needs native WebSocket), npm 10+.
 - For the **full app + e2e**: Docker + Supabase CLI (`supabase start`). If you don't have Docker,
   you can still run unit + integration (RLS) tests — they use PGlite (in-process Postgres).
 
