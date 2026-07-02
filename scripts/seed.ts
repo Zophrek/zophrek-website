@@ -256,6 +256,7 @@ async function main() {
     { email: "employer.premium@example.com", company: "ScaleOps Agency", plan: "premium", status: "active" },
     { email: "employer.pastdue@example.com", company: "Lapsed Media", plan: "pro", status: "past_due" },
     { email: "employer.expired@example.com", company: "Oldtimer GmbH", plan: "starter", status: "active", expired: true },
+    { email: "employer.overquota@example.com", company: "Maxed Out Ltd", plan: "starter", status: "active" },
     { email: "employer.free@example.com", company: "Curious Startup", plan: null, status: "none" },
   ];
   const employerIds = new Map<string, string>();
@@ -282,6 +283,35 @@ async function main() {
     }
   }
   console.log(`  employers: ${employerIds.size}`);
+
+  // Over-quota demo: quota of 1, already spent on the first worker → next contact is blocked.
+  const overId = employerIds.get("employer.overquota@example.com");
+  if (overId && workerIds[2]) {
+    const { data: overSub } = await db
+      .from("subscriptions")
+      .select("current_period_start, current_period_end")
+      .eq("employer_id", overId)
+      .single();
+    if (overSub?.current_period_start) {
+      await db.from("subscriptions").update({ contact_quota: 1 }).eq("employer_id", overId);
+      await db.from("contact_usage").upsert(
+        {
+          employer_id: overId,
+          period_start: overSub.current_period_start,
+          period_end: overSub.current_period_end,
+          contacts_used: 1,
+        },
+        { onConflict: "employer_id,period_start" },
+      );
+      await db.from("contacts").upsert(
+        { employer_id: overId, worker_id: workerIds[2].id, period_start: overSub.current_period_start },
+        { onConflict: "employer_id,worker_id,period_start", ignoreDuplicates: true },
+      );
+      await db
+        .from("threads")
+        .upsert({ employer_id: overId, worker_id: workerIds[2].id }, { onConflict: "employer_id,worker_id", ignoreDuplicates: true });
+    }
+  }
 
   // --- contacts, threads, messages, reviews (service-role writes, mirroring open_contact) ---
   const proId = employerIds.get("employer.pro@example.com");
