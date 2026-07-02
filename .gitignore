@@ -40,6 +40,9 @@ yarn-error.log*
 /.tmp
 *.log
 
+# local agent/tooling config
+/.claude/
+
 # vercel
 .vercel
 

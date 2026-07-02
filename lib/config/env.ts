@@ -26,10 +26,20 @@ const MODE: ServicesMode = pick(
   "mock",
 );
 
+// Canonical origin: explicit NEXT_PUBLIC_SITE_URL wins; on Vercel fall back to the deployment URL
+// so links/JSON-LD/sitemap are correct without extra config; localhost otherwise.
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : "http://localhost:3000");
+
 export const env = {
   mode: MODE,
   isMock: MODE === "mock",
-  siteUrl: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
+  siteUrl: SITE_URL.replace(/\/$/, ""),
   adminEmail: process.env.ADMIN_EMAIL || "admin@zophrek.com",
   supabase: {
     url: process.env.NEXT_PUBLIC_SUPABASE_URL || "",
